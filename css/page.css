@@ -385,7 +385,6 @@ figure[typeof~="mw:File/Frame"] > figcaption {
 .mw-allpages-body {
 	columns: 22em 3;
 	break-inside: avoid-column;
-	-webkit-column-break-inside: avoid;
 }
 .mw-allpages-body > ul {
 	margin-top: 0;

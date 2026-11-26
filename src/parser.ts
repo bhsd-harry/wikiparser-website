@@ -17,9 +17,6 @@ declare global {
 		escape(str: string): string;
 	}
 }
-declare abstract class PrivateLinkToken extends LinkTokenBase {
-	toHtmlInternal(): string;
-}
 declare abstract class PrivateHeadingToken extends HeadingToken {
 	getRenderedId(): string;
 }
@@ -187,10 +184,14 @@ export default (dir: string, cfg: string): typeof Parser => {
 	// Render red links with "new" class
 	// @ts-expect-error private method
 	// eslint-disable-next-line unicorn/no-unused-properties
-	const {LinkBaseToken}: {LinkBaseToken: typeof PrivateLinkToken} = Parser.require('./src/link/base');
+	const {LinkBaseToken}: {LinkBaseToken: typeof LinkTokenBase} = Parser.require('./src/link/base'),
+		// @ts-expect-error private method
+		{toHtml}: {toHtml: symbol} = Parser.require('./util/symbols');
 	const linkTypes = new Set(['link', 'category', 'redirect-target']),
-		f1 = LinkBaseToken.prototype.toHtmlInternal; // eslint-disable-line @typescript-eslint/unbound-method
-	LinkBaseToken.prototype.toHtmlInternal = function(): string {
+		// @ts-expect-error private method
+		f1 = LinkBaseToken.prototype[toHtml] as (this: LinkTokenBase) => string;
+	// @ts-expect-error private method
+	LinkBaseToken.prototype[toHtml] = function(): string {
 		const {type, selfLink, link} = this;
 		if (linkTypes.has(type)) {
 			let html = f1.call(this);
